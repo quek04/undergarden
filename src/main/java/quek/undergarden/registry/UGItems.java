@@ -1,8 +1,11 @@
 package quek.undergarden.registry;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
@@ -20,6 +23,7 @@ import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -33,6 +37,7 @@ import quek.undergarden.registry.custom.UGSlingshotAmmoSettings;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -43,6 +48,12 @@ public class UGItems {
 	public static final Rarity ROGDORIUM_RARITY = Rarity.valueOf("UNDERGARDEN_ROGDORIUM");
 	public static final Rarity FORGOTTEN_RARITY = Rarity.valueOf("UNDERGARDEN_FORGOTTEN");
 	public static final Rarity UTHERIUM_RARITY = Rarity.valueOf("UNDERGARDEN_UTHERIUM");
+
+	public static final Component SOOTHES_INFECTION = Component.translatable("tooltip.undergarden.soothes_infection").withStyle(Style.EMPTY.withItalic(false).applyFormat(ChatFormatting.AQUA));
+	public static final Component FROSTSTEEL_WEAPON = Component.translatable("tooltip.undergarden.froststeel_weapon").withStyle(Style.EMPTY.withItalic(false).applyFormat(ChatFormatting.AQUA));
+	public static final Component UTHERIUM_WEAPON = Component.translatable("tooltip.undergarden.utherium_weapon").withStyle(Style.EMPTY.withItalic(false).applyFormat(ChatFormatting.RED));
+	public static final Component FORGOTTEN_WEAPON = Component.translatable("tooltip.undergarden.forgotten_weapon").withStyle(Style.EMPTY.withItalic(false).applyFormat(ChatFormatting.GREEN));
+	public static final Component FORGOTTEN_TOOL = Component.translatable("tooltip.undergarden.forgotten_tool").withStyle(Style.EMPTY.withItalic(false).applyFormat(ChatFormatting.GREEN));
 
 	//discs
 	public static final DeferredItem<Item> MAMMOTH_DISC = register("music_disc_mammoth", Item::new, () -> new Item.Properties().rarity(Rarity.RARE).stacksTo(1).jukeboxPlayable(UGJukeboxSongs.MAMMOTH));
@@ -68,8 +79,8 @@ public class UGItems {
 
 	public static final DeferredItem<Item> REGALIUM_CRYSTAL = register("regalium_crystal", Item::new, () -> new Item.Properties().rarity(Rarity.UNCOMMON).trimMaterial(UGTrimMaterials.REGALIUM));
 
-	public static final DeferredItem<Item> ROGDORIUM = register("rogdorium", (properties) -> new HoverTextItem("tooltip.undergarden.soothes_infection", properties), () -> new Item.Properties().rarity(ROGDORIUM_RARITY).component(DataComponents.CONSUMABLE, UGConsumables.ROGDORIUM).trimMaterial(UGTrimMaterials.ROGDORIUM));
-	public static final DeferredItem<Item> ROGDORIUM_NUGGET = register("rogdorium_nugget", (properties) -> new HoverTextItem("tooltip.undergarden.soothes_infection", properties), () -> new Item.Properties().rarity(ROGDORIUM_RARITY).component(DataComponents.CONSUMABLE, UGConsumables.ROGDORIUM_NUGGET));
+	public static final DeferredItem<Item> ROGDORIUM = register("rogdorium", Item::new, () -> new Item.Properties().rarity(ROGDORIUM_RARITY).component(DataComponents.CONSUMABLE, UGConsumables.ROGDORIUM).trimMaterial(UGTrimMaterials.ROGDORIUM).component(DataComponents.LORE, new ItemLore(List.of(SOOTHES_INFECTION))));
+	public static final DeferredItem<Item> ROGDORIUM_NUGGET = register("rogdorium_nugget", Item::new, () -> new Item.Properties().rarity(ROGDORIUM_RARITY).component(DataComponents.CONSUMABLE, UGConsumables.ROGDORIUM_NUGGET).component(DataComponents.LORE, new ItemLore(List.of(SOOTHES_INFECTION))));
 
 	public static final DeferredItem<Item> FORGOTTEN_INGOT = register("forgotten_ingot", Item::new, () -> new Item.Properties().rarity(FORGOTTEN_RARITY).trimMaterial(UGTrimMaterials.FORGOTTEN));
 	public static final DeferredItem<Item> FORGOTTEN_NUGGET = register("forgotten_nugget", Item::new, () -> new Item.Properties().rarity(FORGOTTEN_RARITY));
@@ -109,30 +120,30 @@ public class UGItems {
 		)
 		.component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK));
 
-	public static final DeferredItem<Item> FROSTSTEEL_SWORD = register("froststeel_sword", (properties) -> new HoverTextItem(HoverTextItem.FROSTSTEEL_WEAPON, properties), () -> new Item.Properties().sword(UGItemTiers.FROSTSTEEL, 3, -2.4F));
-	public static final DeferredItem<Item> FROSTSTEEL_PICKAXE = register("froststeel_pickaxe", (properties) -> new HoverTextItem(HoverTextItem.FROSTSTEEL_WEAPON, properties), () -> new Item.Properties().pickaxe(UGItemTiers.FROSTSTEEL, 1, -2.8F));
-	public static final DeferredItem<Item> FROSTSTEEL_AXE = register("froststeel_axe", (properties) -> new HoverTextItem(HoverTextItem.FROSTSTEEL_WEAPON, properties), () -> new Item.Properties().axe(UGItemTiers.FROSTSTEEL, 6.0F, -3.0F));
-	public static final DeferredItem<Item> FROSTSTEEL_SHOVEL = register("froststeel_shovel", (properties) -> new HoverTextItem(HoverTextItem.FROSTSTEEL_WEAPON, properties), () -> new Item.Properties().shovel(UGItemTiers.FROSTSTEEL, 1.5F, -3.0F));
-	public static final DeferredItem<Item> FROSTSTEEL_HOE = register("froststeel_hoe", (properties) -> new HoverTextItem(HoverTextItem.FROSTSTEEL_WEAPON, properties), () -> new Item.Properties().hoe(UGItemTiers.FROSTSTEEL, -2, -0.5F));
+	public static final DeferredItem<Item> FROSTSTEEL_SWORD = register("froststeel_sword", Item::new, () -> new Item.Properties().sword(UGItemTiers.FROSTSTEEL, 3, -2.4F).component(DataComponents.LORE, new ItemLore(List.of(FROSTSTEEL_WEAPON))));
+	public static final DeferredItem<Item> FROSTSTEEL_PICKAXE = register("froststeel_pickaxe", Item::new, () -> new Item.Properties().pickaxe(UGItemTiers.FROSTSTEEL, 1, -2.8F).component(DataComponents.LORE, new ItemLore(List.of(FROSTSTEEL_WEAPON))));
+	public static final DeferredItem<Item> FROSTSTEEL_AXE = register("froststeel_axe", (properties) -> new AxeItem(UGItemTiers.FROSTSTEEL, 6.0F, -3.0F, properties), () -> new Item.Properties().component(DataComponents.LORE, new ItemLore(List.of(FROSTSTEEL_WEAPON))));
+	public static final DeferredItem<Item> FROSTSTEEL_SHOVEL = register("froststeel_shovel", (properties) -> new ShovelItem(UGItemTiers.FROSTSTEEL, 1.5F, -3.0F, properties), () -> new Item.Properties().component(DataComponents.LORE, new ItemLore(List.of(FROSTSTEEL_WEAPON))));
+	public static final DeferredItem<Item> FROSTSTEEL_HOE = register("froststeel_hoe", (properties) -> new HoeItem(UGItemTiers.FROSTSTEEL, -2, -0.5F, properties), () -> new Item.Properties().component(DataComponents.LORE, new ItemLore(List.of(FROSTSTEEL_WEAPON))));
 
-	public static final DeferredItem<Item> UTHERIUM_SWORD = register("utherium_sword", (properties) -> new HoverTextItem(HoverTextItem.UTHERIUM_WEAPON, properties), () -> new Item.Properties().rarity(UTHERIUM_RARITY).sword(UGItemTiers.UTHERIUM, 3, -2.4F));
+	public static final DeferredItem<Item> UTHERIUM_SWORD = register("utherium_sword", Item::new, () -> new Item.Properties().rarity(UTHERIUM_RARITY).sword(UGItemTiers.UTHERIUM, 3, -2.4F).component(DataComponents.LORE, new ItemLore(List.of(UTHERIUM_WEAPON))));
 	public static final DeferredItem<Item> UTHERIUM_PICKAXE = register("utherium_pickaxe", Item::new, () -> new Item.Properties().rarity(UTHERIUM_RARITY).pickaxe(UGItemTiers.UTHERIUM, 1, -2.8F));
-	public static final DeferredItem<Item> UTHERIUM_AXE = register("utherium_axe", (properties) -> new HoverTextItem(HoverTextItem.UTHERIUM_WEAPON, properties), () -> new Item.Properties().rarity(UTHERIUM_RARITY).axe(UGItemTiers.UTHERIUM, 5.0F, -3.0F));
-	public static final DeferredItem<Item> UTHERIUM_SHOVEL = register("utherium_shovel", Item::new, () -> new Item.Properties().rarity(UTHERIUM_RARITY).shovel(UGItemTiers.UTHERIUM, 1.5F, -3.0F));
-	public static final DeferredItem<Item> UTHERIUM_HOE = register("utherium_hoe", Item::new, () -> new Item.Properties().rarity(UTHERIUM_RARITY).hoe(UGItemTiers.UTHERIUM, -3, 0.0F));
+	public static final DeferredItem<Item> UTHERIUM_AXE = register("utherium_axe", (properties) -> new AxeItem(UGItemTiers.UTHERIUM, 5.0F, -3.0F, properties), () -> new Item.Properties().rarity(UTHERIUM_RARITY).axe(UGItemTiers.UTHERIUM, 5.0F, -3.0F).component(DataComponents.LORE, new ItemLore(List.of(UTHERIUM_WEAPON))));
+	public static final DeferredItem<Item> UTHERIUM_SHOVEL = register("utherium_shovel", properties -> new ShovelItem(UGItemTiers.UTHERIUM, 1.5F, -3.0F, properties), () -> new Item.Properties().rarity(UTHERIUM_RARITY));
+	public static final DeferredItem<Item> UTHERIUM_HOE = register("utherium_hoe", properties -> new HoeItem(UGItemTiers.UTHERIUM, -3.0F, 0.0F, properties), () -> new Item.Properties().rarity(UTHERIUM_RARITY));
 
-	public static final DeferredItem<Item> FORGOTTEN_BATTLEAXE = register("forgotten_battleaxe", ForgottenBattleaxeItem::new, () -> BattleaxeItem.createBattleaxeProperties(UGItemTiers.FORGOTTEN, 7, -3.4F, new Item.Properties().rarity(Rarity.EPIC).component(DataComponents.SWING_ANIMATION, new SwingAnimation(SwingAnimationType.WHACK, 12)).component(DataComponents.MINIMUM_ATTACK_CHARGE, 1.0F)));
-	public static final DeferredItem<Item> FORGOTTEN_SWORD = register("forgotten_sword", (properties) -> new HoverTextItem(HoverTextItem.FORGOTTEN_WEAPON, properties), () -> new Item.Properties().sword(UGItemTiers.FORGOTTEN, 3, -2.4F).rarity(FORGOTTEN_RARITY));
-	public static final DeferredItem<Item> FORGOTTEN_PICKAXE = register("forgotten_pickaxe", (properties) -> new HoverTextItem(HoverTextItem.FORGOTTEN_TOOL, properties), () -> new Item.Properties().pickaxe(UGItemTiers.FORGOTTEN, 1, -2.8F).rarity(FORGOTTEN_RARITY));
-	public static final DeferredItem<Item> FORGOTTEN_AXE = register("forgotten_axe", (properties) -> new HoverTextItem(List.of(HoverTextItem.FORGOTTEN_WEAPON, HoverTextItem.FORGOTTEN_TOOL), properties), () -> new Item.Properties().axe(UGItemTiers.FORGOTTEN, 5.0F, -3.0F).rarity(FORGOTTEN_RARITY));
-	public static final DeferredItem<Item> FORGOTTEN_SHOVEL = register("forgotten_shovel", (properties) -> new HoverTextItem(HoverTextItem.FORGOTTEN_TOOL, properties), () -> new Item.Properties().shovel(UGItemTiers.FORGOTTEN, 1.5F, -3.0F).rarity(FORGOTTEN_RARITY));
-	public static final DeferredItem<Item> FORGOTTEN_HOE = register("forgotten_hoe", (properties) -> new HoverTextItem(HoverTextItem.FORGOTTEN_TOOL, properties), () -> new Item.Properties().hoe(UGItemTiers.FORGOTTEN, -3, 0.0F).rarity(FORGOTTEN_RARITY));
+	public static final DeferredItem<Item> FORGOTTEN_BATTLEAXE = register("forgotten_battleaxe", BattleaxeItem::new, () -> BattleaxeItem.createBattleaxeProperties(UGItemTiers.FORGOTTEN, 7, -3.4F, new Item.Properties().rarity(Rarity.EPIC).component(DataComponents.SWING_ANIMATION, new SwingAnimation(SwingAnimationType.WHACK, 12)).component(DataComponents.MINIMUM_ATTACK_CHARGE, 1.0F).component(DataComponents.LORE, new ItemLore(List.of(FORGOTTEN_WEAPON)))));
+	public static final DeferredItem<Item> FORGOTTEN_SWORD = register("forgotten_sword", Item::new, () -> new Item.Properties().sword(UGItemTiers.FORGOTTEN, 3, -2.4F).rarity(FORGOTTEN_RARITY).component(DataComponents.LORE, new ItemLore(List.of(FORGOTTEN_WEAPON))));
+	public static final DeferredItem<Item> FORGOTTEN_PICKAXE = register("forgotten_pickaxe", Item::new, () -> new Item.Properties().pickaxe(UGItemTiers.FORGOTTEN, 1, -2.8F).rarity(FORGOTTEN_RARITY).component(DataComponents.LORE, new ItemLore(List.of(FORGOTTEN_TOOL))));
+	public static final DeferredItem<Item> FORGOTTEN_AXE = register("forgotten_axe", (properties) -> new AxeItem(UGItemTiers.FORGOTTEN, 5.0F, -3.0F, properties), () -> new Item.Properties().rarity(FORGOTTEN_RARITY).component(DataComponents.LORE, new ItemLore(List.of(FORGOTTEN_WEAPON, FORGOTTEN_TOOL))));
+	public static final DeferredItem<Item> FORGOTTEN_SHOVEL = register("forgotten_shovel", (properties) -> new ShovelItem(UGItemTiers.FORGOTTEN, 1.5F, -3.0F, properties), () -> new Item.Properties().rarity(FORGOTTEN_RARITY).component(DataComponents.LORE, new ItemLore(List.of(FORGOTTEN_TOOL))));
+	public static final DeferredItem<Item> FORGOTTEN_HOE = register("forgotten_hoe", (properties) -> new HoeItem(UGItemTiers.FORGOTTEN, -3, 0.0F, properties), () -> new Item.Properties().rarity(FORGOTTEN_RARITY).component(DataComponents.LORE, new ItemLore(List.of(FORGOTTEN_TOOL))));
 
 	//TODO maybe tweak spear values?
 	public static final DeferredItem<Item> CLOGGRUM_SPEAR = register("cloggrum_spear", Item::new, () -> new Item.Properties().spear(UGItemTiers.CLOGGRUM, 0.95F, 0.95F, 0.6F, 2.5F, 11.0F, 6.75F, 5.1F, 11.25F, 4.6F));
-	public static final DeferredItem<Item> FROSTSTEEL_SPEAR = register("froststeel_spear", (properties -> new HoverTextItem(HoverTextItem.FROSTSTEEL_WEAPON, properties)), () -> new Item.Properties().spear(UGItemTiers.FROSTSTEEL, 0.95F, 0.95F, 0.6F, 2.5F, 11.0F, 6.75F, 5.1F, 11.25F, 4.6F));
-	public static final DeferredItem<Item> UTHERIUM_SPEAR = register("utherium_spear", (properties -> new HoverTextItem(HoverTextItem.UTHERIUM_WEAPON, properties)), () -> new Item.Properties().spear(UGItemTiers.UTHERIUM, 1.05F, 1.075F, 0.5F, 3.0F, 10.0F, 6.5F, 5.1F, 10.0F, 4.6F).rarity(UTHERIUM_RARITY));
-	public static final DeferredItem<Item> FORGOTTEN_SPEAR = register("forgotten_spear", (properties -> new HoverTextItem(HoverTextItem.FORGOTTEN_WEAPON, properties)), () -> new Item.Properties().spear(UGItemTiers.FORGOTTEN, 1.15F, 1.2F, 0.4F, 2.5F, 9.0F, 5.5F, 5.1F, 8.75F, 4.6F).rarity(FORGOTTEN_RARITY));
+	public static final DeferredItem<Item> FROSTSTEEL_SPEAR = register("froststeel_spear", Item::new, () -> new Item.Properties().spear(UGItemTiers.FROSTSTEEL, 0.95F, 0.95F, 0.6F, 2.5F, 11.0F, 6.75F, 5.1F, 11.25F, 4.6F).component(DataComponents.LORE, new ItemLore(List.of(FROSTSTEEL_WEAPON))));
+	public static final DeferredItem<Item> UTHERIUM_SPEAR = register("utherium_spear", Item::new, () -> new Item.Properties().spear(UGItemTiers.UTHERIUM, 1.05F, 1.075F, 0.5F, 3.0F, 10.0F, 6.5F, 5.1F, 10.0F, 4.6F).rarity(UTHERIUM_RARITY).component(DataComponents.LORE, new ItemLore(List.of(UTHERIUM_WEAPON))));
+	public static final DeferredItem<Item> FORGOTTEN_SPEAR = register("forgotten_spear", Item::new, () -> new Item.Properties().spear(UGItemTiers.FORGOTTEN, 1.15F, 1.2F, 0.4F, 2.5F, 9.0F, 5.5F, 5.1F, 8.75F, 4.6F).rarity(FORGOTTEN_RARITY).component(DataComponents.LORE, new ItemLore(List.of(FORGOTTEN_WEAPON))));
 
 	//misc tools
 	public static final DeferredItem<Item> CATALYST = register("catalyst", CatalystItem::new, () -> new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
