@@ -22,7 +22,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import quek.undergarden.Undergarden;
 import quek.undergarden.component.RogdoriumInfusion;
-import quek.undergarden.recipe.InfuserConversionRecipe;
 import quek.undergarden.recipe.InfusingRecipe;
 import quek.undergarden.registry.UGBlocks;
 import quek.undergarden.registry.UGDataComponents;
@@ -32,7 +31,7 @@ import java.util.List;
 public class InfusingJEIRecipeCategory implements IRecipeCategory<InfusingRecipe> {
 
 	private static final Identifier INFUSER_TEXTURE = Undergarden.prefix("textures/gui/container/infuser/infuser.png");
-	public static final IRecipeType<InfusingRecipe> RECIPE_TYPE = IRecipeType.create(Undergarden.MODID, "infusing", InfuserConversionRecipe.class);
+	public static final IRecipeType<InfusingRecipe> RECIPE_TYPE = IRecipeType.create(Undergarden.MODID, "infusing", InfusingRecipe.class);
 
 	private final IDrawable icon;
 	private final Component localizedName;
